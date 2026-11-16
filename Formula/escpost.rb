@@ -1,8 +1,8 @@
 class Escpost < Formula
   desc "ESC/POS developer toolbox for receipt and label printers"
   homepage "https://escpost.dev"
-  url "https://static.crates.io/crates/escpost/escpost-0.4.0.crate"
-  sha256 "b62775eaf841510136d8dc85f451b862926f609eb2235378332cfc2efbd93d83"
+  url "https://static.crates.io/crates/escpost/escpost-0.5.0.crate"
+  sha256 "f8e4d05bfaa47255c134daa68933c13cb8efdd9e508b05d837f3f41e5ae03745"
   license "Apache-2.0"
 
   # A git checkout has no frontend/dist, so a head build must produce one.
