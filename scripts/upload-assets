@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
-version=${1:?usage: upload-assets VERSION DIRECTORY}
-directory=${2:?expected archive directory}
+version=${1:?usage: upload-assets VERSION}
 [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Expected MAJOR.MINOR.PATCH." >&2; exit 1; }
 repo=duala-digital/homebrew-tap
 tag="desktop-v$version"
+source_repo=https://gitlab.com/duala-digital/receiptful
+directory=$(mktemp -d)
+trap 'rm -rf "$directory"' EXIT
+release=$(glab api --hostname gitlab.com "projects/duala-digital%2Freceiptful/releases/$tag")
+names=$(jq -r '.assets.links[].name' <<< "$release")
 files=()
-for platform in macos-arm64 macos-x64 linux-x64; do
-    file="$directory/printcat-$version-$platform.tar.gz"
-    if [[ -f "$file" ]]; then files+=("$file"); fi
+for platform in linux-x64 macos-arm64 macos-x64; do
+    name="printcat-$version-$platform.tar.gz"
+    if [[ $platform != linux-x64 ]] && ! grep -Fxq "$name" <<< "$names" && ! grep -Fxq "$name.sha256" <<< "$names"; then
+        continue
+    fi
+    for asset in "$name" "$name.sha256"; do
+        grep -Fxq "$asset" <<< "$names" || { echo "Missing GitLab release asset: $asset" >&2; exit 1; }
+        glab release download "$tag" --repo "$source_repo" --asset-name "$asset" --dir "$directory"
+    done
+    actual=$(cd "$directory" && shasum -a 256 "$name")
+    [[ $(cat "$directory/$name.sha256") == "$actual" ]] || { echo "Checksum mismatch for $name" >&2; exit 1; }
+    files+=("$directory/$name")
 done
-if [[ ${#files[@]} == 0 ]]; then echo "No $tag archives found in $directory." >&2; exit 1; fi
 if ! assets=$(gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | [.name, .digest] | @tsv'); then
     gh release create "$tag" "${files[@]}" --repo "$repo" --target main \
         --title "PrintCat Desktop $version" --notes "Homebrew binaries for PrintCat Desktop $version."

@@ -1,13 +1,9 @@
 default:
     @just --list
 
-# Build and smoke-test the Linux x86-64 archive with Docker Compose.
-package desktop directory="dist":
-    scripts/package-linux {{quote(desktop)}} {{quote(directory)}}
-
-# Create the tap's GitHub release if needed and attach available platform archives.
-release version directory="dist":
-    scripts/upload-assets {{quote(version)}} {{quote(directory)}}
+# Mirror checksum-verified Desktop binaries from GitLab to the public GitHub release.
+release version:
+    scripts/upload-assets {{quote(version)}}
 
 [doc("Update the formula from public GitHub release assets and verify it.")]
 bump version: (_bump version) check

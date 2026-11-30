@@ -13,41 +13,34 @@ its SHA-256 digest before installation.
 
 ## Publish a Desktop release to Homebrew
 
-1. Build the Linux x86-64 archive with Docker Compose from a clean checkout of
-   the matching Desktop tag. From the tap checkout, pass the path to the
-   monorepo’s `desktop` directory:
+1. In the Desktop monorepo, `just desktop release X.Y.Z` builds the Linux
+   x86-64 archive in Docker and attaches it and its SHA-256 checksum to the
+   private GitLab release. For an existing tag and release, use
+   `just desktop packaging linux release X.Y.Z`.
+
+2. From this tap checkout, mirror the binaries to GitHub:
 
    ```sh
-   just package ../receiptful/desktop
+   just release X.Y.Z
    ```
 
-   The command builds the tagged source with the Desktop Bun and Rust containers,
-   checks the binary’s version and printer profiles, and writes
-   `dist/printcat-<version>-linux-x64.tar.gz`. macOS builds are deferred.
-
-2. Upload the archives with the GitHub CLI authenticated for
-   `duala-digital/homebrew-tap`. For example:
-
-   ```sh
-   just release 0.5.0
-   ```
-
-   This creates the tap's public `desktop-v0.5.0` GitHub release if needed,
-   then attaches the matching archives from `dist/`. Pass a second argument
-   to select another directory. Identical uploads are skipped.
-   The private GitLab release remains the Desktop release record.
+   Authenticate `glab` for read access to the Desktop project and `gh` for
+   write access to this tap. The recipe uses `jq` and `shasum` to read the
+   asset list and verify each archive before creating or updating the GitHub
+   release. It downloads into a temporary directory. Identical GitHub uploads
+   are skipped. macOS builds are deferred.
 
 3. Update and publish the formula from the tap checkout:
 
    ```sh
    just link
-   just publish-formula 0.5.0
+   just publish-formula X.Y.Z
    ```
 
    The `publish-formula` recipe downloads the public GitHub assets, verifies their
    executable formats and checksums, and updates the formula for the available
    platforms. It runs Homebrew style and audit before prompting to commit and
-   push. Run `just bump 0.5.0` to stop after verification. Run `just verify`
+   push. Run `just bump X.Y.Z` to stop after verification. Run `just verify`
    to install and test on Linux x86-64.
 
 Existing users can run `brew update` and `brew upgrade printcat`.
