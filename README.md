@@ -1,136 +1,55 @@
-# receiptful/homebrew-tap
+# PrintCat Homebrew tap
 
-Homebrew formulae for [Receiptful](https://github.com/receiptful) software.
-
-## Install
+Install [PrintCat Desktop](https://printcat.io) with Homebrew:
 
 ```sh
-brew install receiptful/tap/escpost
+brew install printcat-io/tap/printcat
+printcat --version
 ```
 
-Homebrew taps this repository automatically, so no separate `brew tap` step is
-needed.
+The 0.5.0 formula packages the Linux x86-64 binary. Each archive contains the
+executable with its embedded web interface and printer profiles. Homebrew checks
+its SHA-256 digest before installation.
 
-Naming the full tap path is also what grants Homebrew permission to load the
-formula. Since Homebrew 6.0 a third-party tap is untrusted until the user says
-otherwise, and an explicit `receiptful/tap/escpost` counts as saying so. The
-older two-step form uses the bare formula name, which does not, so it needs the
-tap trusted first:
+## Publish a Desktop release to Homebrew
 
-```sh
-brew trust receiptful/tap
-brew tap receiptful/tap
-brew install escpost
-```
-
-Trust is recorded in `~/.homebrew/trust.json` (or `$XDG_CONFIG_HOME/homebrew/`).
-Once escpost is installed through the tap-qualified command, later bare-name
-operations such as `brew upgrade escpost` work without further prompting.
-
-## Formulae
-
-| Formula | Description |
-| --- | --- |
-| `escpost` | [ESCPost](https://github.com/receiptful/escpost), an ESC/POS developer toolbox for receipt and label printers |
-
-## How the escpost formula builds
-
-The formula's stable build takes its source from the crates.io release tarball
-rather than a GitHub tag archive:
-
-```
-https://static.crates.io/crates/escpost/escpost-<version>.crate
-```
-
-ESCPost embeds a web app in its release binary. `crates/escpost/build.rs`
-requires `frontend/dist/`, and `rust-embed` compiles that directory into the
-binary. A GitHub tag archive omits `frontend/dist/` because git ignores it, so
-building from a tag would force every user through a Bun and Node toolchain and
-a network install of the npm dependency tree.
-
-The crate tarball ships `frontend/dist/` instead, via the `include` list in
-`crates/escpost/Cargo.toml`. The formula therefore needs only Rust, and the
-install reduces to `cargo install`. The frontend *sources* — `frontend/src/`,
-`package.json`, `bun.lock`, and the Vite and TypeScript configuration — ship in
-the same tarball so the embedded bundle can be read and re-derived by anyone
-inspecting the release. Nothing in the Homebrew build reads them.
-
-`brew install --HEAD` builds from a git checkout, which has no bundle, so the
-head spec additionally depends on `bun` and runs the frontend build first.
-
-## Releasing a new version
-
-The crate tarball is the release artifact, so ESCPost must reach crates.io
-before this tap can point at it.
-
-1. In the ESCPost repository, publish the release:
+1. Build on each target machine from a clean checkout of the matching Desktop
+   tag. From the tap checkout, pass the path to the private monorepo's
+   `desktop` directory:
 
    ```sh
-   just publish <version>
+   just package ../receiptful/desktop
    ```
 
-   That sets the workspace version, runs the tests, and — after asking —
-   commits, tags, pushes, and uploads the crates in dependency order. It
-   refuses to start from a dirty worktree, and rebuilds the frontend bundle so
-   the crate carries it.
+   This uses Rust, Bun and Python 3.11+ on the build machine. It writes
+   `dist/printcat-<version>-<platform>.tar.gz` and smoke-tests the native binary.
+   Supported archive names end in `linux-x64`, `macos-arm64` or `macos-x64`.
 
-2. In this repository, update the formula and publish it to users:
+2. Upload the archives with the GitHub CLI authenticated for
+   `printcat-io/homebrew-tap`. For example:
 
    ```sh
-   just release <version>
+   just release 0.5.0
    ```
 
-   This rewrites the formula, verifies it, shows you the change, and asks
-   before committing and pushing. Pushing is what makes the new version
-   reachable through `brew install`. Use `just bump <version>` instead to stop
-   after the edit and verification, and commit yourself.
+   This creates the tap's public `desktop-v0.5.0` GitHub release if needed,
+   then attaches the matching archives from `dist/`. Pass a second argument
+   to select another directory. You can run it on each build machine to add
+   its archive to the same release. Identical uploads are skipped.
+   The private GitLab release remains the Desktop release record.
 
-   Re-run it if a release stops partway. It works out what is outstanding, so
-   an aborted prompt or a failed push resumes rather than reporting that there
-   is nothing left to do.
+3. Update and publish the formula from the tap checkout:
 
-Step 2 needs `just link` to have been run once in this repository; see
-[Working on this tap locally](#working-on-this-tap-locally).
+   ```sh
+   just link
+   just publish-formula 0.5.0
+   ```
 
-Existing users pick the release up through `brew update` and
-`brew upgrade escpost`.
+   The `publish-formula` recipe downloads the public GitHub assets, verifies their
+   executable formats and checksums, and updates the formula for the available
+   platforms. It runs Homebrew style and audit before prompting to commit and
+   push. Run `just bump 0.5.0` to stop after verification. Run `just verify`
+   to install and test on the current platform. When adding a macOS archive
+   to an existing release, rerun the formula update.
 
-### What `just bump` does
-
-`bump` waits for the release to reach crates.io, because `cargo publish`
-returns before the crate is downloadable. It then reads the digest from the
-registry rather than hashing the tarball itself: crates.io publishes
-`version.checksum`, which is the SHA-256 of the `.crate` file Homebrew
-downloads. It still fetches the tarball, to confirm it matches that digest and
-carries `frontend/dist/index.html` — a crate published without the bundle would
-fail `build.rs` on every user's machine, and this catches that here instead.
-It rewrites the `url` and `sha256` lines, refusing to guess if either line does
-not appear exactly once, then runs `check`.
-
-`check` runs `brew style` and `brew audit --strict --online`. To also build and
-test the formula the way a user would, run `just verify`, which takes as long
-as a full Rust build.
-
-`brew audit` resolves a formula through the tap rather than from a path, so it
-reads whichever checkout Homebrew has registered — by default its own clone of
-this repository, not this working tree. Auditing that clone after editing here
-would check a file nobody changed, so `check` refuses to run unless Homebrew
-resolves this checkout. Run `just link` once to arrange that; `just unlink`
-restores the clone.
-
-## Working on this tap locally
-
-By default Homebrew reads formulae from its own clone of this repository, so
-edits here have no effect until they are pushed. To make `brew` resolve
-`receiptful/tap/escpost` from this working tree instead:
-
-```sh
-just link
-```
-
-`just unlink` restores Homebrew's own clone of this repository from GitHub. Run
-`just` on its own to list every recipe.
-
-## License
-
-Each packaged project keeps its own license. ESCPost is Apache-2.0.
+Existing users can run `brew update` and `brew upgrade printcat`.

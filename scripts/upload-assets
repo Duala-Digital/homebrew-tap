@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+version=${1:?usage: upload-assets VERSION DIRECTORY}
+directory=${2:?expected archive directory}
+[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Expected MAJOR.MINOR.PATCH." >&2; exit 1; }
+repo=printcat-io/homebrew-tap
+tag="desktop-v$version"
+files=()
+for platform in macos-arm64 macos-x64 linux-x64; do
+    file="$directory/printcat-$version-$platform.tar.gz"
+    if [[ -f "$file" ]]; then files+=("$file"); fi
+done
+if [[ ${#files[@]} == 0 ]]; then echo "No $tag archives found in $directory." >&2; exit 1; fi
+if ! assets=$(gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | [.name, .digest] | @tsv'); then
+    gh release create "$tag" "${files[@]}" --repo "$repo" --target main \
+        --title "PrintCat Desktop $version" --notes "Homebrew binaries for PrintCat Desktop $version."
+    exit
+fi
+for file in "${files[@]}"; do
+    name=$(basename "$file")
+    digest=$(awk -F '\t' -v name="$name" '$1 == name {print $2}' <<< "$assets")
+    if [[ -z $digest ]]; then
+        gh release upload "$tag" "$file" --repo "$repo"
+    elif [[ $digest != "sha256:$(shasum -a 256 "$file" | cut -d ' ' -f 1)" ]]; then
+        echo "The published $name differs from $file." >&2
+        exit 1
+    fi
+done
