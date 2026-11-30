@@ -3,7 +3,7 @@ class Printcat < Formula
   homepage "https://printcat.io"
   url "https://github.com/duala-digital/homebrew-tap/releases/download/desktop-v0.5.0/printcat-0.5.0-linux-x64.tar.gz"
   version "0.5.0"
-  sha256 "9e5dd1629b268b6ed3dcc5c67b09159e00ffccd9fb40c13bdae3fd77b9bb1830"
+  sha256 "3f27add0d59e20caae272e6fbaf47b1ccbca05c34323a36c39a15b9e978228dc"
   license "Apache-2.0"
 
   depends_on arch: :x86_64
