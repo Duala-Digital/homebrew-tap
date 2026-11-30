@@ -1,9 +1,9 @@
 default:
     @just --list
 
-# Build an archive on the target Linux or macOS machine.
+# Build and smoke-test the Linux x86-64 archive with Docker Compose.
 package desktop directory="dist":
-    scripts/package-native {{quote(desktop)}} {{quote(directory)}}
+    scripts/package-linux {{quote(desktop)}} {{quote(directory)}}
 
 # Create the tap's GitHub release if needed and attach available platform archives.
 release version directory="dist":

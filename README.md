@@ -13,17 +13,17 @@ its SHA-256 digest before installation.
 
 ## Publish a Desktop release to Homebrew
 
-1. Build on each target machine from a clean checkout of the matching Desktop
-   tag. From the tap checkout, pass the path to the private monorepo's
-   `desktop` directory:
+1. Build the Linux x86-64 archive with Docker Compose from a clean checkout of
+   the matching Desktop tag. From the tap checkout, pass the path to the
+   monorepo’s `desktop` directory:
 
    ```sh
    just package ../receiptful/desktop
    ```
 
-   This uses Rust, Bun and Python 3.11+ on the build machine. It writes
-   `dist/printcat-<version>-<platform>.tar.gz` and smoke-tests the native binary.
-   Supported archive names end in `linux-x64`, `macos-arm64` or `macos-x64`.
+   The command builds the tagged source with the Desktop Bun and Rust containers,
+   checks the binary’s version and printer profiles, and writes
+   `dist/printcat-<version>-linux-x64.tar.gz`. macOS builds are deferred.
 
 2. Upload the archives with the GitHub CLI authenticated for
    `duala-digital/homebrew-tap`. For example:
@@ -34,8 +34,7 @@ its SHA-256 digest before installation.
 
    This creates the tap's public `desktop-v0.5.0` GitHub release if needed,
    then attaches the matching archives from `dist/`. Pass a second argument
-   to select another directory. You can run it on each build machine to add
-   its archive to the same release. Identical uploads are skipped.
+   to select another directory. Identical uploads are skipped.
    The private GitLab release remains the Desktop release record.
 
 3. Update and publish the formula from the tap checkout:
@@ -49,7 +48,6 @@ its SHA-256 digest before installation.
    executable formats and checksums, and updates the formula for the available
    platforms. It runs Homebrew style and audit before prompting to commit and
    push. Run `just bump 0.5.0` to stop after verification. Run `just verify`
-   to install and test on the current platform. When adding a macOS archive
-   to an existing release, rerun the formula update.
+   to install and test on Linux x86-64.
 
 Existing users can run `brew update` and `brew upgrade printcat`.
