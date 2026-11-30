@@ -1,8 +1,11 @@
 default:
     @just --list
 
-# Mirror checksum-verified Desktop binaries from GitLab to the public GitHub release.
-release version:
+# Link this tap, mirror GitLab assets to GitHub, and publish the verified formula.
+release version: link (mirror-assets version) (publish-formula version)
+
+# Mirror verified GitLab binaries to GitHub independently of formula publication.
+mirror-assets version:
     scripts/upload-assets {{quote(version)}}
 
 [doc("Update the formula from public GitHub release assets and verify it.")]
@@ -62,7 +65,8 @@ verify:
 # Point Homebrew at the local checkout for formula development.
 [doc("Point brew at this working tree instead of its GitHub clone.")]
 link:
-    @target="$(brew --repo)/Library/Taps/duala-digital/homebrew-tap"; \
+    @set -eu; brew_repo=$(brew --repo); target="$brew_repo/Library/Taps/duala-digital/homebrew-tap"; \
+      if [ "$target" -ef "$(pwd)" ]; then exit 0; fi; \
       if [ -e "$target" ] && [ ! -L "$target" ]; then echo "Run brew untap duala-digital/tap before linking"; exit 1; fi; \
       if [ -L "$target" ]; then rm "$target"; fi; \
       mkdir -p "$(dirname "$target")"; \

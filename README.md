@@ -18,29 +18,19 @@ its SHA-256 digest before installation.
    private GitLab release. For an existing tag and release, use
    `just desktop packaging linux release X.Y.Z`.
 
-2. From this tap checkout, mirror the binaries to GitHub:
+2. From this tap checkout, run:
 
    ```sh
    just release X.Y.Z
    ```
 
-   Authenticate `glab` for read access to the Desktop project and `gh` for
-   write access to this tap. The recipe uses `jq` and `shasum` to read the
-   asset list and verify each archive before creating or updating the GitHub
-   release. It downloads into a temporary directory. Identical GitHub uploads
-   are skipped. macOS builds are deferred.
+   The command links Homebrew to this checkout, mirrors checksum-verified
+   archives from GitLab to GitHub, and updates the formula. It runs Homebrew
+   style and audit, then prompts before committing and pushing. Authenticate
+   `glab` for read access to Desktop and `gh` for write access to this tap.
 
-3. Update and publish the formula from the tap checkout:
-
-   ```sh
-   just link
-   just publish-formula X.Y.Z
-   ```
-
-   The `publish-formula` recipe downloads the public GitHub assets, verifies their
-   executable formats and checksums, and updates the formula for the available
-   platforms. It runs Homebrew style and audit before prompting to commit and
-   push. Run `just bump X.Y.Z` to stop after verification. Run `just verify`
-   to install and test on Linux x86-64.
+   If publication stops after the assets reach GitHub, rerun the same command.
+   Matching uploads are skipped. Use `just mirror-assets X.Y.Z` to publish
+   only the binaries or `just publish-formula X.Y.Z` to update a linked tap.
 
 Existing users can run `brew update` and `brew upgrade printcat`.
