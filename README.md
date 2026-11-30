@@ -7,6 +7,16 @@ brew install duala-digital/tap/printcat
 printcat --version
 ```
 
+Installing by the full name above grants trust to the PrintCat formula. To trust
+all current and future packages and commands from Duala Digital and install by
+short name, run:
+
+```sh
+brew tap duala-digital/tap
+brew trust duala-digital/tap
+brew install printcat
+```
+
 The 0.5.0 formula packages the Linux x86-64 binary. Each archive contains the
 executable with its embedded web interface and printer profiles. Homebrew checks
 its SHA-256 digest before installation.
@@ -18,7 +28,14 @@ its SHA-256 digest before installation.
    private GitLab release. For an existing tag and release, use
    `just desktop packaging linux release X.Y.Z`.
 
-2. From this tap checkout, run:
+2. On each release machine, trust the tap once so Homebrew can audit its
+   formula before publication:
+
+   ```sh
+   brew trust duala-digital/tap
+   ```
+
+   From this tap checkout, run:
 
    ```sh
    just release X.Y.Z
