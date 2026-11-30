@@ -1,7 +1,7 @@
 class Printcat < Formula
   desc "Print and preview ESC/POS receipts and labels"
   homepage "https://printcat.io"
-  url "https://github.com/printcat-io/homebrew-tap/releases/download/desktop-v0.5.0/printcat-0.5.0-linux-x64.tar.gz"
+  url "https://github.com/duala-digital/homebrew-tap/releases/download/desktop-v0.5.0/printcat-0.5.0-linux-x64.tar.gz"
   version "0.5.0"
   sha256 "9e5dd1629b268b6ed3dcc5c67b09159e00ffccd9fb40c13bdae3fd77b9bb1830"
   license "Apache-2.0"

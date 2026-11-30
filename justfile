@@ -31,7 +31,7 @@ publish-formula version: (bump version)
        echo; echo "Committed but not yet pushed:"; \
        git --no-pager log --oneline @{u}..HEAD; \
      fi; \
-     printf '\nCommit and push this to printcat-io/homebrew-tap? [y/N] '; \
+     printf '\nCommit and push this to duala-digital/homebrew-tap? [y/N] '; \
      read -r reply; \
      case "$reply" in \
        [yY]|[yY][eE][sS]) ;; \
@@ -48,36 +48,36 @@ publish-formula version: (bump version)
 # report success for a formula nobody changed.
 [doc("Run brew style and brew audit against the formula.")]
 check:
-    @resolved="$(brew formula printcat-io/tap/printcat 2>/dev/null)"; \
+    @resolved="$(brew formula duala-digital/tap/printcat 2>/dev/null)"; \
       expected="$(pwd)/Formula/printcat.rb"; \
       test "$resolved" -ef "$expected" || { \
         echo "brew reads ${resolved:-no registered tap}, not $expected."; \
         echo "Run 'just link' so brew resolves this working tree."; \
         exit 1; }
     brew style Formula/printcat.rb
-    brew audit --strict --online printcat-io/tap/printcat
+    brew audit --strict --online duala-digital/tap/printcat
 
 # Install and test the packaged binary.
 [doc("Install the packaged printcat binary and run its test block.")]
 verify:
-    brew install printcat-io/tap/printcat
-    brew test printcat-io/tap/printcat
+    brew install duala-digital/tap/printcat
+    brew test duala-digital/tap/printcat
 
 # Point Homebrew at the local checkout for formula development.
 [doc("Point brew at this working tree instead of its GitHub clone.")]
 link:
-    @target="$(brew --repo)/Library/Taps/printcat-io/homebrew-tap"; \
-      if [ -e "$target" ] && [ ! -L "$target" ]; then echo "Run brew untap printcat-io/tap before linking"; exit 1; fi; \
+    @target="$(brew --repo)/Library/Taps/duala-digital/homebrew-tap"; \
+      if [ -e "$target" ] && [ ! -L "$target" ]; then echo "Run brew untap duala-digital/tap before linking"; exit 1; fi; \
       if [ -L "$target" ]; then rm "$target"; fi; \
       mkdir -p "$(dirname "$target")"; \
       ln -s "$(pwd)" "$target"; \
-      resolved="$(brew formula printcat-io/tap/printcat 2>/dev/null)"; \
+      resolved="$(brew formula duala-digital/tap/printcat 2>/dev/null)"; \
       test "$resolved" -ef "$(pwd)/Formula/printcat.rb" || { \
         echo "link failed: brew reads ${resolved:-nothing}"; exit 1; }; \
-      echo "printcat-io/tap now reads $(pwd)"
+      echo "duala-digital/tap now reads $(pwd)"
 
 # Restore brew's own clone of this repository from GitHub.
 [doc("Restore brew's GitHub clone of the tap.")]
 unlink:
-    @target="$(brew --repo)/Library/Taps/printcat-io/homebrew-tap"; if [ -L "$target" ]; then rm "$target"; fi
-    brew tap printcat-io/tap
+    @target="$(brew --repo)/Library/Taps/duala-digital/homebrew-tap"; if [ -L "$target" ]; then rm "$target"; fi
+    brew tap duala-digital/tap

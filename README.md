@@ -3,7 +3,7 @@
 Install [PrintCat Desktop](https://printcat.io) with Homebrew:
 
 ```sh
-brew install printcat-io/tap/printcat
+brew install duala-digital/tap/printcat
 printcat --version
 ```
 
@@ -26,7 +26,7 @@ its SHA-256 digest before installation.
    Supported archive names end in `linux-x64`, `macos-arm64` or `macos-x64`.
 
 2. Upload the archives with the GitHub CLI authenticated for
-   `printcat-io/homebrew-tap`. For example:
+   `duala-digital/homebrew-tap`. For example:
 
    ```sh
    just release 0.5.0
