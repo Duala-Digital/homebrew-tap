@@ -65,19 +65,8 @@ verify:
 # Point Homebrew at the local checkout for formula development.
 [doc("Point brew at this working tree instead of its GitHub clone.")]
 link:
-    @set -eu; brew_repo=$(brew --repo); target="$brew_repo/Library/Taps/duala-digital/homebrew-tap"; \
-      if [ "$target" -ef "$(pwd)" ]; then exit 0; fi; \
-      if [ -e "$target" ] && [ ! -L "$target" ]; then echo "Run brew untap duala-digital/tap before linking"; exit 1; fi; \
-      if [ -L "$target" ]; then rm "$target"; fi; \
-      mkdir -p "$(dirname "$target")"; \
-      ln -s "$(pwd)" "$target"; \
-      resolved="$(brew formula duala-digital/tap/printcat 2>/dev/null)"; \
-      test "$resolved" -ef "$(pwd)/Formula/printcat.rb" || { \
-        echo "link failed: brew reads ${resolved:-nothing}"; exit 1; }; \
-      echo "duala-digital/tap now reads $(pwd)"
+    @scripts/link-tap link
 
-# Restore brew's own clone of this repository from GitHub.
-[doc("Restore brew's GitHub clone of the tap.")]
+# Restore the original Homebrew tap.
 unlink:
-    @target="$(brew --repo)/Library/Taps/duala-digital/homebrew-tap"; if [ -L "$target" ]; then rm "$target"; fi
-    brew tap duala-digital/tap
+    @scripts/link-tap unlink

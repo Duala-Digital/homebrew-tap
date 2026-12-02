@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+library="$(brew --repo)/Library"
+target="$library/Taps/duala-digital/homebrew-tap"
+# Homebrew enumerates directories under Library/Taps when resolving formulae.
+saved="$library/printcat-saved-homebrew-tap"
+
+case ${1:?expected link or unlink} in
+    link)
+        if [[ ! "$target" -ef "$PWD" ]]; then
+            if [[ -e "$saved" || -L "$saved" ]]; then
+                echo "A tap is already saved at $saved. Run just unlink first." >&2
+                exit 1
+            fi
+            mkdir -p "$(dirname "$target")"
+            if [[ -e "$target" || -L "$target" ]]; then mv "$target" "$saved"; fi
+            if ! ln -s "$PWD" "$target"; then
+                if [[ -e "$saved" || -L "$saved" ]]; then mv "$saved" "$target"; fi
+                exit 1
+            fi
+        fi
+        resolved=$(brew formula duala-digital/tap/printcat)
+        [[ "$resolved" -ef "$PWD/Formula/printcat.rb" ]] || {
+            echo "Homebrew resolved $resolved. Expected $PWD/Formula/printcat.rb." >&2
+            exit 1
+        }
+        ;;
+    unlink)
+        if [[ -L "$target" && "$target" -ef "$PWD" ]]; then unlink "$target"; fi
+        if [[ -e "$saved" || -L "$saved" ]]; then
+            if [[ -e "$target" || -L "$target" ]]; then
+                echo "Cannot restore $saved while $target is occupied." >&2
+                exit 1
+            fi
+            mv "$saved" "$target"
+        else
+            brew tap duala-digital/tap
+        fi
+        ;;
+    *) exit 2 ;;
+esac

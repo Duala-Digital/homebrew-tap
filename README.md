@@ -41,7 +41,8 @@ its SHA-256 digest before installation.
    just release X.Y.Z
    ```
 
-   The command links Homebrew to this checkout, mirrors checksum-verified
+   The command saves any existing Homebrew clone and links this checkout automatically.
+   Run `just unlink` to restore the previous tap. The release mirrors checksum-verified
    archives from GitLab to GitHub, and updates the formula. It runs Homebrew
    style and audit, then prompts before committing and pushing. Authenticate
    `glab` for read access to Desktop and `gh` for write access to this tap.

@@ -49,15 +49,14 @@ def formula(version, specs):
             if not arches:
                 continue
             lines.extend(["", f"  on_{os_name} do"])
+            if len(arches) == 1:
+                required_arch = "arm64" if arches[0][0] == "arm64" else "x86_64"
+                lines.extend([f"    depends_on arch: :{required_arch}", ""])
             for index, (arch, (url, digest)) in enumerate(arches):
                 if index:
                     lines.append("")
-                if len(arches) == 1:
-                    lines.extend([f'    url "{url}"', f'    sha256 "{digest}"', "",
-                                  f"    depends_on arch: :{'arm64' if arch == 'arm64' else 'x86_64'}"])
-                else:
-                    lines.extend([f"    on_{'arm' if arch == 'arm64' else 'intel'} do",
-                                  f'      url "{url}"', f'      sha256 "{digest}"', "    end"])
+                lines.extend([f"    on_{'arm' if arch == 'arm64' else 'intel'} do",
+                              f'      url "{url}"', f'      sha256 "{digest}"', "    end"])
             lines.append("  end")
     text = FORMULA.read_text()
     start = text.index("\n", text.index("  homepage ")) + 1
